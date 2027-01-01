@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Library Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "bookId", "value": "" },
+    { "key": "memberId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Create Book",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Introduction to Computer Science\",\n  \"author\": \"John Smith\",\n  \"isbn\": \"9781234567897\",\n  \"publishedYear\": 2024,\n  \"availability\": true\n}" },
+            "url": "{{baseUrl}}/api/books"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (pm.response.code === 201 && json.data && json.data._id) pm.collectionVariables.set(\"bookId\", json.data._id);"] } }]
+        },
+        { "name": "Get All Books", "request": { "method": "GET", "url": "{{baseUrl}}/api/books" } },
+        { "name": "Get Book by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+        {
+          "name": "Update Book",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Introduction to Computing\",\n  \"availability\": false\n}" },
+            "url": "{{baseUrl}}/api/books/{{bookId}}"
+          }
+        },
+        { "name": "Delete Book", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+        {
+          "name": "Test Duplicate ISBN",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Duplicate Test\",\n  \"author\": \"Test Author\",\n  \"isbn\": \"9781234567897\",\n  \"publishedYear\": 2024,\n  \"availability\": true\n}" },
+            "url": "{{baseUrl}}/api/books"
+          }
+        },
+        {
+          "name": "Test Invalid Book Data",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"isbn\": \"invalid\",\n  \"publishedYear\": 4,\n  \"availability\": \"yes\"\n}" },
+            "url": "{{baseUrl}}/api/books"
+          }
+        },
+        { "name": "Test Nonexistent Book", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/64b000000000000000000000" } }
+      ]
+    },
+    {
+      "name": "Members",
+      "item": [
+        {
+          "name": "Create Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"phone\": \"+1 555 123 4567\"\n}" },
+            "url": "{{baseUrl}}/api/members"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (pm.response.code === 201 && json.data && json.data._id) pm.collectionVariables.set(\"memberId\", json.data._id);"] } }]
+        },
+        { "name": "Get All Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/members" } },
+        { "name": "Get Member by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/members/{{memberId}}" } },
+        {
+          "name": "Update Member",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane M. Doe\",\n  \"phone\": \"+1 555 987 6543\"\n}" },
+            "url": "{{baseUrl}}/api/members/{{memberId}}"
+          }
+        },
+        { "name": "Delete Member", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/members/{{memberId}}" } },
+        {
+          "name": "Test Duplicate Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Duplicate Member\",\n  \"email\": \"jane.doe@example.com\",\n  \"phone\": \"+1 555 111 2222\"\n}" },
+            "url": "{{baseUrl}}/api/members"
+          }
+        },
+        {
+          "name": "Test Invalid Member Data",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"email\": \"invalid-email\",\n  \"phone\": \"abc\"\n}" },
+            "url": "{{baseUrl}}/api/members"
+          }
+        },
+        { "name": "Test Nonexistent Member", "request": { "method": "GET", "url": "{{baseUrl}}/api/members/64b000000000000000000000" } }
+      ]
+    }
+  ]
+}

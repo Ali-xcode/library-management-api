@@ -1,0 +1,26 @@
+import express from "express";
+import helmet from "helmet";
+import morgan from "morgan";
+import bookRoutes from "./routes/bookRoutes.js";
+import memberRoutes from "./routes/memberRoutes.js";
+import { notFound } from "./middleware/notFound.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+
+const app = express();
+
+app.use(helmet());
+app.use(express.json({ limit: "1mb" }));
+if (process.env.NODE_ENV !== "test") {
+  app.use(morgan("dev"));
+}
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ success: true, message: "Server is healthy" });
+});
+
+app.use("/api/books", bookRoutes);
+app.use("/api/members", memberRoutes);
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
