@@ -199,6 +199,8 @@ npm test
 
 The model tests cover valid and invalid ISBN/email behavior. Database-backed endpoint tests require a running MongoDB instance.
 
+Live MongoDB Atlas verification is supported by the credentials file supplied for local testing. Keep credential files outside Git or covered by `.gitignore`.
+
 ## Screenshots and Testing Evidence
 
 Place actual Postman screenshots in `screenshots/`. No screenshot evidence is included until it has been captured manually from the running application.
