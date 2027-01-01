@@ -1,74 +1,106 @@
-# Library Management System API
+# Library Management System REST API
 
-A production-oriented REST API for librarians to manage books and library members. It uses Node.js, Express.js, MongoDB, and Mongoose, with centralized validation and error handling.
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Mongoose](https://img.shields.io/badge/Mongoose-9-880000)](https://mongoosejs.com/)
+
+A backend REST API for librarians to manage books and library members. The service provides complete CRUD operations, database-level uniqueness, Mongoose validation, centralized error handling, and consistent JSON responses.
+
+## Table of Contents
+
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Running the Application](#running-the-application)
+- [API Reference](#api-reference)
+- [Validation and Errors](#validation-and-errors)
+- [Testing](#testing)
+- [API Testing Evidence](#api-testing-evidence)
+- [Security](#security)
+- [Quality and Known Limitations](#quality-and-known-limitations)
+- [Future Improvements](#future-improvements)
+- [License](#license)
 
 ## Features
 
-- Complete Book and Member CRUD operations
-- MongoDB/Mongoose persistence
-- Database-level unique indexes for ISBN and email
-- Case-insensitive member emails
-- ISBN-10/ISBN-13, published-year, email, phone, and required-field validation
-- Consistent JSON success and error responses
-- Invalid ObjectId, duplicate, 404, invalid JSON, and database-error handling
-- ES module architecture and environment-based configuration
-- Import-ready Postman collection
+- Create, read, update, and delete books
+- Create, read, update, and delete library members
+- Unique ISBN and member-email indexes
+- Case-insensitive email storage
+- ISBN-10 and ISBN-13 validation
+- Published-year and phone validation
+- Invalid ObjectId, missing-record, duplicate, and malformed-JSON handling
+- ES module architecture with a clean controller/model/route separation
+- Helmet security headers and HTTP request logging
+- MongoDB Atlas and local MongoDB support
 
 ## Technology Stack
 
-- Node.js 18+
-- Express.js
-- MongoDB
-- Mongoose
-- dotenv
-- Helmet and Morgan
-- Nodemon
-- Node.js test runner
+| Component | Technology |
+|---|---|
+| Runtime | Node.js 18 or newer |
+| Web framework | Express.js |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Configuration | dotenv |
+| Security | Helmet |
+| Logging | Morgan |
+| Development | Nodemon |
+| Testing | Node test runner, Newman |
 
 ## Project Structure
 
 ```text
 library-management-api/
+├── postman/
+│   └── library-management-api.postman_collection.json
+├── screenshots/
+│   └── postman/
 ├── src/
-│   ├── config/database.js
+│   ├── config/
+│   │   └── database.js
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
 │   ├── utils/
 │   └── app.js
-├── postman/library-management-api.postman_collection.json
-├── screenshots/
 ├── tests/
 ├── .env.example
 ├── .gitignore
+├── LICENSE
 ├── package.json
-├── server.js
-└── README.md
+├── package-lock.json
+├── README.md
+└── server.js
 ```
 
-## Prerequisites
+## Getting Started
 
-- Node.js 18 or newer
+### Prerequisites
+
+- Node.js 18+
 - npm
-- Local MongoDB or a MongoDB Atlas account
-- Postman for manual API testing
+- MongoDB locally or a MongoDB Atlas account
+- Postman or Newman for API testing
 
-## Installation
+### Installation
 
 ```powershell
-cd "C:\Users\hp\Desktop\folders\CSEC devBootcamp\Project\library-management-api"
+git clone <repository-url>
+cd library-management-api
 npm install
 Copy-Item .env.example .env
 ```
 
-Do not commit `.env`.
+Replace `<repository-url>` with the actual repository URL after publication.
 
-## MongoDB Configuration
+## Environment Configuration
 
-### Local MongoDB
-
-Start MongoDB locally, then set `.env`:
+Create a `.env` file from `.env.example`:
 
 ```dotenv
 PORT=3000
@@ -76,50 +108,66 @@ MONGODB_URI=mongodb://127.0.0.1:27017/library-management
 NODE_ENV=development
 ```
 
+### Local MongoDB
+
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017/library-management
+```
+
+Start MongoDB before starting the API.
+
 ### MongoDB Atlas
 
-1. Create an Atlas project and database cluster.
-2. Add a database user and allow your IP address.
-3. Copy the connection string.
-4. Set `MONGODB_URI` in `.env`, replacing the placeholder username and password.
+1. Create an Atlas cluster and database user.
+2. Allow the application machine's IP address.
+3. Copy the Atlas connection string.
+4. Store it only in `.env` and keep the database credentials private.
 
-Never include the real credentials in source control or in this README.
+```dotenv
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+```
 
-## Running the API
+Never commit `.env`, credential exports, or real connection strings.
 
-Development:
+## Running the Application
+
+Development mode:
 
 ```powershell
 npm run dev
 ```
 
-Production-style start:
+Production-style mode:
 
 ```powershell
 npm start
 ```
 
-The API is available at `http://localhost:3000`.
+API base URL:
 
-## API Endpoints
+```text
+http://localhost:3000
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Health check |
-| POST | `/api/books` | Create a book |
-| GET | `/api/books` | Get all books |
-| GET | `/api/books/:id` | Get a book |
-| PUT | `/api/books/:id` | Update a book |
-| DELETE | `/api/books/:id` | Delete a book |
-| POST | `/api/members` | Create a member |
-| GET | `/api/members` | Get all members |
-| GET | `/api/members/:id` | Get a member |
-| PUT | `/api/members/:id` | Update a member |
-| DELETE | `/api/members/:id` | Delete a member |
+Health check:
 
-## Request Examples
+```text
+GET /health
+```
 
-Create a book:
+## API Reference
+
+### Books
+
+| Method | Endpoint | Success | Description |
+|---|---|---:|---|
+| POST | `/api/books` | 201 | Create a book |
+| GET | `/api/books` | 200 | Get all books |
+| GET | `/api/books/:id` | 200 | Get a book by ID |
+| PUT | `/api/books/:id` | 200 | Update a book |
+| DELETE | `/api/books/:id` | 200 | Delete a book |
+
+Create or update a book:
 
 ```json
 {
@@ -131,7 +179,17 @@ Create a book:
 }
 ```
 
-Create a member:
+### Members
+
+| Method | Endpoint | Success | Description |
+|---|---|---:|---|
+| POST | `/api/members` | 201 | Create a member |
+| GET | `/api/members` | 200 | Get all members |
+| GET | `/api/members/:id` | 200 | Get a member by ID |
+| PUT | `/api/members/:id` | 200 | Update a member |
+| DELETE | `/api/members/:id` | 200 | Delete a member |
+
+Create or update a member:
 
 ```json
 {
@@ -141,9 +199,7 @@ Create a member:
 }
 ```
 
-## Response Examples
-
-Success:
+### Success Response
 
 ```json
 {
@@ -160,7 +216,7 @@ Success:
 }
 ```
 
-Duplicate error:
+### Error Response
 
 ```json
 {
@@ -169,123 +225,159 @@ Duplicate error:
 }
 ```
 
-## HTTP Status Codes
+## Validation and Errors
 
-- `200` Successful read, update, or delete
-- `201` Successful creation
-- `400` Invalid input, invalid ID, or duplicate value
-- `404` Missing record or unknown endpoint
-- `500` Unexpected server error
+| Status | Meaning |
+|---:|---|
+| 200 | Read, update, or delete succeeded |
+| 201 | Resource created |
+| 400 | Invalid input or duplicate value |
+| 404 | Resource or endpoint not found |
+| 500 | Unexpected server error |
 
-## Validation and Error Handling
+Validation includes required fields, valid ISBN and email formats, reasonable publication years, Boolean availability, phone format, MongoDB ObjectIds, and database uniqueness.
 
-The models validate required fields and data formats. Mongoose unique indexes protect ISBN and email values at the database level. Duplicate-key errors are translated into HTTP 400 responses. Invalid JSON, invalid ObjectIds, missing records, and unexpected server failures are handled centrally.
+The centralized error handler prevents invalid requests from crashing the server and hides internal stack traces from production responses.
 
-## Postman Testing
+## Testing
 
-The import-ready collection is located at `postman/library-management-api.postman_collection.json`. It contains 16 requests covering complete Book and Member CRUD operations and validation/error cases.
-
-The collection was executed against the running MongoDB Atlas-backed API with Newman. The run completed with 16 requests, 16 assertions, and 0 failures. Genuine API response screenshots were captured through the Hoppscotch API client and saved in `screenshots/postman/`.
-
-| Area | Expected status | Newman result |
-|---|---:|---|
-| Book create/get/update/delete | 201/200/200/200 | PASS |
-| Member create/get/update/delete | 201/200/200/200 | PASS |
-| Duplicate ISBN/email | 400/400 | PASS |
-| Invalid book/member data | 400/400 | PASS |
-| Missing book/member | 404/404 | PASS |
-
-## Automated Tests
+Run automated model tests:
 
 ```powershell
 npm test
 ```
 
-The model tests cover valid and invalid ISBN/email behavior. Database-backed endpoint tests require a running MongoDB instance.
+Run lint checks:
 
-Live MongoDB Atlas verification is supported by the credentials file supplied for local testing. Keep credential files outside Git or covered by `.gitignore`.
+```powershell
+npm run lint
+```
 
-## Screenshots and Testing Evidence
+Run a dependency audit:
 
-All images below are actual screenshots of live API responses, organized by tested resource.
+```powershell
+npm audit
+```
+
+Import `postman/library-management-api.postman_collection.json` into Postman. The collection defines `baseUrl`, `bookId`, and `memberId` variables and includes create, read, update, delete, duplicate, invalid-data, and missing-record requests.
+
+## API Testing Evidence
+
+The complete collection was executed against the MongoDB Atlas-backed API using Newman. The run completed with **16 requests, 16 assertions, and 0 failures**.
+
+| Test area | HTTP status | Result |
+|---|---:|---|
+| Create/get/update/delete book | 201 / 200 / 200 / 200 | PASS |
+| Create/get/update/delete member | 201 / 200 / 200 / 200 | PASS |
+| Duplicate ISBN | 400 | PASS |
+| Duplicate email | 400 | PASS |
+| Invalid book data | 400 | PASS |
+| Invalid member data | 400 | PASS |
+| Missing book and member | 404 | PASS |
+
+The execution report is available at [postman/newman-results.json](postman/newman-results.json).
 
 ### Books
 
-#### Create Book — 201 Created
+**Create Book — 201 Created**
+
 ![Create Book](screenshots/postman/01-create-book.png)
 
-#### Get All Books — 200 OK
+**Get All Books — 200 OK**
+
 ![Get All Books](screenshots/postman/02-get-all-books.png)
 
-#### Get Book by ID — 200 OK
+**Get Book by ID — 200 OK**
+
 ![Get Book by ID](screenshots/postman/03-get-book-by-id.png)
 
-#### Update Book — 200 OK
+**Update Book — 200 OK**
+
 ![Update Book](screenshots/postman/04-update-book.png)
 
-#### Delete Book — 200 OK
+**Delete Book — 200 OK**
+
 ![Delete Book](screenshots/postman/05-delete-book.png)
 
 ### Members
 
-#### Create Member — 201 Created
+**Create Member — 201 Created**
+
 ![Create Member](screenshots/postman/06-create-member.png)
 
-#### Get All Members — 200 OK
+**Get All Members — 200 OK**
+
 ![Get All Members](screenshots/postman/07-get-all-members.png)
 
-#### Get Member by ID — 200 OK
+**Get Member by ID — 200 OK**
+
 ![Get Member by ID](screenshots/postman/08-get-member-by-id.png)
 
-#### Update Member — 200 OK
+**Update Member — 200 OK**
+
 ![Update Member](screenshots/postman/09-update-member.png)
 
-#### Delete Member — 200 OK
+**Delete Member — 200 OK**
+
 ![Delete Member](screenshots/postman/10-delete-member.png)
 
-### Duplicate and Validation Errors
+### Validation and Error Testing
 
-#### Duplicate ISBN — 400 Bad Request
+**Duplicate ISBN — 400 Bad Request**
+
 ![Duplicate ISBN](screenshots/postman/11-duplicate-isbn.png)
 
-#### Duplicate Email — 400 Bad Request
+**Duplicate Email — 400 Bad Request**
+
 ![Duplicate Email](screenshots/postman/12-duplicate-email.png)
 
-#### Invalid Book Data — 400 Bad Request
+**Invalid Book Data — 400 Bad Request**
+
 ![Invalid Book Data](screenshots/postman/13-invalid-book-data.png)
 
-#### Invalid Member Data — 400 Bad Request
+**Invalid Member Data — 400 Bad Request**
+
 ![Invalid Member Data](screenshots/postman/14-invalid-member-data.png)
 
-#### Missing Record — 404 Not Found
+**Missing Record — 404 Not Found**
+
 ![Missing Record](screenshots/postman/15-missing-record.png)
 
-## Quality Checks
+## Security
 
-```powershell
-npm test
-npm run lint
-npm audit
-```
+- `.env` and credential export files are excluded by `.gitignore`
+- Database credentials must not be committed or embedded in source code
+- Mongoose performs server-side validation
+- Database-level unique indexes prevent duplicate identifiers
+- Production errors do not expose stack traces
+- Helmet adds recommended HTTP security headers
 
-Results must be recorded only after each command has been run.
+## Quality and Known Limitations
 
-## Known Limitations
+Current quality checks:
 
-- No authentication or authorization is implemented.
-- No pagination or filtering is implemented.
-- Actual Postman screenshots and MongoDB-backed CRUD evidence must be captured in a live environment.
-- GitHub and Google Form publication require account access and the missing submission URL.
+| Check | Status |
+|---|---|
+| Automated model tests | PASS |
+| ESLint | PASS |
+| npm audit | PASS, 0 vulnerabilities |
+| MongoDB Atlas CRUD and error testing | PASS |
+| Authentication | Not implemented |
+| Pagination/filtering | Not implemented |
+| Automated database integration suite | Not configured |
+| GitHub publication | Requires repository authentication |
 
 ## Future Improvements
 
-- Authentication and librarian roles
-- Pagination and search
+- JWT authentication and librarian authorization
+- Pagination, sorting, search, and filtering
 - Loan and borrowing management
-- Automated integration tests using MongoDB Memory Server
-- API rate limiting and request logging
+- MongoDB test-container integration suite
+- API rate limiting
+- Swagger/OpenAPI documentation
 - Docker deployment
+- Structured production logging
 
 ## License
 
-MIT
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
