@@ -14,6 +14,18 @@ if (process.env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
 }
 
+  app.get("/", (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "Library Management API",
+      documentation: "/health",
+      endpoints: {
+        books: "/api/books",
+        members: "/api/members"
+      }
+    });
+  });
+
 app.get("/health", (req, res) => {
   res.status(200).json({ success: true, message: "Server is healthy" });
 });
