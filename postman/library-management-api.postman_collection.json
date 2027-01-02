@@ -5,19 +5,73 @@
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "testEmail", "value": "" },
+    { "key": "testIsbn", "value": "" },
+    { "key": "memberEmail", "value": "" },
     { "key": "bookId", "value": "" },
     { "key": "memberId", "value": "" }
   ],
   "item": [
     {
-      "name": "Books",
+      "name": "Authentication",
       "item": [
         {
-          "name": "Create Book",
+          "name": "Register New User",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": ["pm.collectionVariables.set(\"testEmail\", pm.environment.get(\"testEmail\") || \"reader-\" + Date.now() + \"@example.com\");"] } },
+            { "listen": "test", "script": { "exec": ["pm.test(\"Registration returns 201\", function () { pm.response.to.have.status(201); });", "pm.test(\"Registration response never contains a password hash\", function () { pm.expect(pm.response.text()).not.to.include(\"passwordHash\"); });"] } }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Introduction to Computer Science\",\n  \"author\": \"John Smith\",\n  \"isbn\": \"9781234567897\",\n  \"publishedYear\": 2024,\n  \"availability\": true\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Library Reader\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"change-this-password\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register Existing Email",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Duplicate registration returns 409\", function () { pm.response.to.have.status(409); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Library Reader\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"change-this-password\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Successfully",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Login returns 200\", function () { pm.response.to.have.status(200); });", "const json = pm.response.json();", "if (pm.response.code === 200 && json.data && json.data.token) pm.collectionVariables.set(\"token\", json.data.token);", "pm.test(\"Login returns a JWT\", function () { pm.expect(json.data.token).to.be.a(\"string\"); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"change-this-password\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login With Incorrect Credentials",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Invalid credentials return 401\", function () { pm.response.to.have.status(401); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"incorrect-password\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+      "item": [
+        {
+          "name": "Create Book",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["const suppliedIsbn = pm.environment.get(\"testIsbn\");", "if (suppliedIsbn) { pm.collectionVariables.set(\"testIsbn\", suppliedIsbn); } else {", "  const digits = \"978\" + Math.floor(Math.random() * 1000000000).toString().padStart(9, \"0\");", "  const sum = [...digits].reduce((total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);", "  pm.collectionVariables.set(\"testIsbn\", digits + ((10 - sum % 10) % 10));", "}"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Introduction to Computer Science\",\n  \"author\": \"John Smith\",\n  \"isbn\": \"{{testIsbn}}\",\n  \"publishedYear\": 2024,\n  \"availability\": true\n}" },
             "url": "{{baseUrl}}/api/books"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Create book returns 201\", function () { pm.response.to.have.status(201); });", "const json = pm.response.json();", "if (pm.response.code === 201 && json.data && json.data._id) pm.collectionVariables.set(\"bookId\", json.data._id);"] } }]
@@ -39,7 +93,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Duplicate Test\",\n  \"author\": \"Test Author\",\n  \"isbn\": \"9781234567897\",\n  \"publishedYear\": 2024,\n  \"availability\": true\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Duplicate Test\",\n  \"author\": \"Test Author\",\n  \"isbn\": \"{{testIsbn}}\",\n  \"publishedYear\": 2024,\n  \"availability\": true\n}" },
             "url": "{{baseUrl}}/api/books"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Duplicate ISBN returns 400\", function () { pm.response.to.have.status(400); });"] } }]
@@ -60,13 +114,15 @@
     },
     {
       "name": "Members",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
       "item": [
         {
           "name": "Create Member",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["pm.collectionVariables.set(\"memberEmail\", pm.environment.get(\"memberEmail\") || \"member-\" + Date.now() + \"-\" + Math.floor(Math.random() * 1000000) + \"@example.com\");"] } }],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"phone\": \"+1 555 123 4567\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"{{memberEmail}}\",\n  \"phone\": \"+1 555 123 4567\"\n}" },
             "url": "{{baseUrl}}/api/members"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Create member returns 201\", function () { pm.response.to.have.status(201); });", "const json = pm.response.json();", "if (pm.response.code === 201 && json.data && json.data._id) pm.collectionVariables.set(\"memberId\", json.data._id);"] } }]
@@ -88,7 +144,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Duplicate Member\",\n  \"email\": \"jane.doe@example.com\",\n  \"phone\": \"+1 555 111 2222\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Duplicate Member\",\n  \"email\": \"{{memberEmail}}\",\n  \"phone\": \"+1 555 111 2222\"\n}" },
             "url": "{{baseUrl}}/api/members"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Duplicate email returns 400\", function () { pm.response.to.have.status(400); });"] } }]
@@ -105,6 +161,29 @@
           "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Invalid member data returns 400\", function () { pm.response.to.have.status(400); });"] } }]
         },
         { "name": "Test Nonexistent Member", "request": { "method": "GET", "url": "{{baseUrl}}/api/members/64b000000000000000000000" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Missing member returns 404\", function () { pm.response.to.have.status(404); });"] } }] }
+      ]
+    },
+    {
+      "name": "Protected Route Checks",
+      "item": [
+        {
+          "name": "Access Protected Route Without Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Missing token returns 401\", function () { pm.response.to.have.status(401); });"] } }]
+        },
+        {
+          "name": "Access Protected Route With Invalid Token",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "invalid-token" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/members"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Invalid token returns 401\", function () { pm.response.to.have.status(401); });"] } }]
+        }
       ]
     }
   ]

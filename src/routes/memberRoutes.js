@@ -6,9 +6,11 @@ import {
   updateMember,
   deleteMember
 } from "../controllers/memberController.js";
+import { authenticate } from "../middleware/authenticate.js";
 
 const router = Router();
 
+router.use(authenticate);
 router.post("/", createMember);
 router.get("/", getMembers);
 router.get("/:id", getMemberById);

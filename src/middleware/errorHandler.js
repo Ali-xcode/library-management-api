@@ -3,8 +3,16 @@ import { errorResponse } from "../utils/response.js";
 export function errorHandler(error, req, res, next) {
   void next;
 
+  if (error?.statusCode === 409) {
+    return errorResponse(res, 409, error.message);
+  }
+
   if (error instanceof SyntaxError && "body" in error) {
     return errorResponse(res, 400, "Invalid JSON request body");
+  }
+
+  if (error?.type === "entity.too.large") {
+    return errorResponse(res, 413, "Request body is too large");
   }
 
   if (error?.name === "CastError") {
@@ -25,7 +33,11 @@ export function errorHandler(error, req, res, next) {
     return errorResponse(res, 400, "Invalid input", errors);
   }
 
-  const statusCode = error.statusCode || error.status || 500;
+  const candidateStatus = error.statusCode || error.status;
+  const statusCode = Number.isInteger(candidateStatus) &&
+    candidateStatus >= 400 && candidateStatus < 600
+    ? candidateStatus
+    : 500;
   const message = statusCode === 500
     ? "An unexpected server error occurred"
     : error.message;
